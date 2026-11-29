@@ -7,6 +7,7 @@ tetronos/tetron-wm
 tetronos/tetron-webui
 tetronos/tetron-tui
 tetronos/tetron-browser
+tetronos/tetron-ladybird
 tetronos/tetron-messageboard
 tetronos/tetron-systray
 tetronos/tetron-appstore
