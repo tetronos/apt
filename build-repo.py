@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """build-repo.py: build the tetronos apt repository from the .deb files attached to the suite's GitHub releases.
 
-Nothing is rebuilt: each listed repo's latest N releases (not drafts, not pre-releases) are downloaded, checked
+Nothing is rebuilt: the latest N versions of each package in each listed repo's releases (not drafts, not
+pre-releases; counted per package, so a repo whose newest releases carry only another package, such as
+tetron-appstore's catalog-data releases, keeps its app) are downloaded, checked
 against their .sha256 files when present, placed in pool/, indexed with apt-ftparchive and, with --key, signed.
 
 Usage:
@@ -67,6 +69,7 @@ def collect(sources, keep, cache):
     for repo, globs in sources:
         rels = [r for r in api(f"repos/{repo}/releases?per_page=30") if not r["draft"] and not r["prerelease"]]
         used = 0
+        versions = {}  # package -> versions kept, at most `keep` each
         taken = set()  # a file name already taken from a newer release: apt keeps one file per name and the newest wins
         for rel in rels:
             assets = {a["name"]: a["browser_download_url"] for a in rel["assets"]}
@@ -83,9 +86,12 @@ def collect(sources, keep, cache):
                     if len(parts) == 2:
                         sums[parts[1].lstrip("*")] = parts[0]
             for n in names:
-                if n in taken:
+                pkg, ver = n.split("_")[:2]
+                kept = versions.setdefault(pkg, set())
+                if n in taken or (ver not in kept and len(kept) >= keep):
                     continue
                 taken.add(n)
+                kept.add(ver)
                 dest = os.path.join(cache, n)
                 fetch(assets[n], dest)
                 want = sums.get(n)
@@ -99,9 +105,7 @@ def collect(sources, keep, cache):
                     sys.exit(f"checksum mismatch: {repo} {rel['tag_name']} {n}")
                 debs.append((repo, rel["tag_name"], dest))
             used += 1
-            if used == keep:
-                break
-        print(f"{repo}: {used} release(s) with .deb files", file=sys.stderr)
+        print(f"{repo}: {used} release(s) with .deb files, " + ", ".join(f"{p} {len(v)}" for p, v in sorted(versions.items())), file=sys.stderr)
     return debs
 
 
