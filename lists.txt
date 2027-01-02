@@ -1,7 +1,8 @@
 # tetron-wm app lists published at https://tetronos.github.io/apt/lists/<major.minor>/ (catalog.json,
 # suite-apps.txt, SHA256SUMS). One "<major.minor> <owner/repo> <git ref>" per line. tetron-wm fetches the
 # directory of its own core minor, so a list written for a newer core never reaches an older one.
-# When tetron-wm main moves to a new minor, point the old minor at its last release tag (or a branch) and add
+# When tetron-wm main moves to a new minor, point the old minor at its last release tag (or a branch or commit) and add
 # a line for the new minor on main; a line whose ref has another minor is skipped with a warning.
 0.15 tetronos/tetron-appstore catalog-2026.12.19.1
-0.16 tetronos/tetron-appstore main
+0.16 tetronos/tetron-appstore 1b89e4af108352779942cec69dcc50c3b97546c1
+0.17 tetronos/tetron-appstore main
