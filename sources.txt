@@ -21,6 +21,7 @@ tetronos/casttui
 tetronos/tetron-bmctui
 tetronos/tetron-amttui
 tetronos/tetron-netboot
+tetronos/tetron-camera
 tetronos/tetronos-install
 # Upstream, mirrored unchanged: fresh, the terminal editor of the tetron-wm desktop size. Its
 # .debian-testing.deb builds carry the same package name and version, so only the plain builds are taken.
